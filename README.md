@@ -10,7 +10,7 @@ Proyecto aplicado a una operación comercial real, desde la extracción de datos
 
 [Arquitectura](#arquitectura) · [Analítica de negocio](#análisis-empresarial) · [Dashboards](#dashboards-power-bi) · [Código y demo](#demostración-técnica) · [Validación](#validación-y-rendimiento)
 
-> Versión de portafolio independiente. Las capturas reales muestran la estructura del informe con datos ocultos; la demostración SQL utiliza datos completamente ficticios. No incluye PBIX, bases de datos, clientes, precios ni resultados comerciales privados. El desarrollo original permanece en un repositorio privado.
+> Versión de portafolio independiente. Los cinco dashboards se presentan con datos ficticios y etiquetas genéricas, preservando el diseño y enfoque analítico del informe original. La demostración SQL también utiliza datos ficticios y constituye un ejemplo independiente. No se incluyen PBIX, bases de datos ni resultados comerciales privados. El desarrollo original permanece en un repositorio privado.
 
 ## Alcance y resultados técnicos
 
@@ -66,7 +66,7 @@ La investigación original incluye reconciliación de la variación neta, estudi
 
 ## Dashboards Power BI
 
-Las imágenes son **capturas reales del informe con valores y áreas de datos cubiertos por confidencialidad**. No son capturas de una demo ficticia ni representan un reporte interactivo público. Los indicadores y la arquitectura visual corresponden al trabajo implementado.
+Las imágenes presentan **versiones demostrativas de los cinco dashboards con datos ficticios**, basadas en el diseño y las visualizaciones del proyecto original. Los importes, porcentajes, conteos, identificadores y etiquetas comerciales ilustran el análisis; no representan resultados reales de la empresa. Son imágenes estáticas, no un informe interactivo público. Sus cifras no corresponden necesariamente a la demostración SQL independiente de este repositorio.
 
 ### 01 · Resumen ejecutivo
 
