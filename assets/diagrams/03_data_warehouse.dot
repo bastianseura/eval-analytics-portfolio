@@ -1,0 +1,11 @@
+digraph G {
+graph [bgcolor="#F6F3EE", pad="0.28", nodesep="0.32", ranksep="0.44", fontname="DejaVu Sans", dpi=150];
+node [shape=box, style="rounded,filled", color="#B4C1CE", fillcolor="white", fontcolor="#13233B", fontname="DejaVu Sans", fontsize=14, margin="0.17,0.11"];
+edge [color="#526070", penwidth=1.4, arrowsize=0.75, fontname="DejaVu Sans", fontsize=11, fontcolor="#526070"];
+rankdir=TB;
+fecha [label="dim_fecha\nPK fecha_key\nCalendario"]; prod [label="dim_producto\nPK producto_key\nProducto y familia"]; cli [label="dim_cliente\nPK cliente_key\nCliente y comuna"]; unit [label="dim_unidad_comercial\nPK unidad_comercial_key\nDos roles"];
+fact [label="dw.fact_ventas\nPK venta_key · FK dimensionales\nUna fila por línea comercial\nNeto · IVA · total · costo estimado\nUtilidad estimada · trazabilidad RAW",fillcolor="#002858",fontcolor="white"];
+{rank=same;fecha;prod;} {rank=same;cli;unit;}
+fecha -> fact [label="1:N"]; prod -> fact [label="1:N"]; cli -> fact [label="1:N"]; unit -> fact [label="1:N emisor"]; unit -> fact [label="1:N cartera"]; fecha -> cli [style=invis]; prod -> unit [style=invis];
+
+}

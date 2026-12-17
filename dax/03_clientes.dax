@@ -1,0 +1,80 @@
+// Selección de medidas originales del modelo EVAL Analytics (VPAX de auditoría).
+// Definiciones individuales para Power BI Desktop; no es una consulta DAX ejecutable como bloque.
+// Requieren el modelo semántico privado y sus contratos de datos.
+
+Neto Clientes Activos =
+VAR ClientesConCompra =
+    CALCULATETABLE(
+        VALUES(fact_sales[cliente_key]),
+        KEEPFILTERS(fact_sales[cliente_key] > 0),
+        KEEPFILTERS(fact_sales[factor_comercial] = 1)
+    )
+
+RETURN
+    SUMX(
+        ClientesConCompra,
+        [Ventas Netas]
+    )
+
+Ventas Top 20 Clientes =
+VAR ClientesConCompra =
+    CALCULATETABLE(
+        VALUES(fact_sales[cliente_key]),
+        KEEPFILTERS(fact_sales[cliente_key] > 0),
+        KEEPFILTERS(fact_sales[factor_comercial] = 1)
+    )
+
+VAR NumeroClientes =
+    COUNTROWS(ClientesConCompra)
+
+VAR NumeroTop =
+    ROUNDUP(NumeroClientes * 0.20, 0)
+
+VAR PerfilClientes =
+    ADDCOLUMNS(
+        ClientesConCompra,
+        "@NetoCliente", [Ventas Netas]
+    )
+
+VAR ClientesTop =
+    TOPN(
+        NumeroTop,
+        PerfilClientes,
+        [@NetoCliente], DESC,
+        fact_sales[cliente_key], ASC
+    )
+
+RETURN
+    SUMX(
+        ClientesTop,
+        [@NetoCliente]
+    )
+
+Concentracion Top 20 % =
+DIVIDE(
+    [Ventas Top 20 Clientes],
+    [Neto Clientes Activos]
+)
+
+Clientes Base Retencion 2025 =
+CALCULATE(
+    COUNTROWS(customer_retention),
+    KEEPFILTERS(
+        customer_retention[documentos_2025] > 0
+    )
+)
+
+Clientes Retenidos =
+CALCULATE(
+    COUNTROWS(customer_retention),
+    KEEPFILTERS(
+        customer_retention[estado_retencion]
+            = "01. Retenidos"
+    )
+)
+
+Tasa Retencion % =
+DIVIDE(
+    COALESCE([Clientes Retenidos], 0),
+    [Clientes Base Retencion 2025]
+)

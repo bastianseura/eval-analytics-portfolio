@@ -1,0 +1,129 @@
+// Selección de medidas originales del modelo EVAL Analytics (VPAX de auditoría).
+// Definiciones individuales para Power BI Desktop; no es una consulta DAX ejecutable como bloque.
+// Requieren el modelo semántico privado y sus contratos de datos.
+
+Compradores Evaluables REC =
+COALESCE(
+    COUNTROWS(
+        FILTER(
+            customer_family_recovery,
+            customer_family_recovery[cliente_key] > 0
+                && customer_family_recovery[segmento]
+                    = "02. Retenido con contracción"
+                && customer_family_recovery[dias_2025] > 0
+                && customer_family_recovery[dias_2026] > 0
+        )
+    ),
+    0
+)
+
+Efecto Frecuencia REC =
+VAR Evaluables =
+    FILTER(
+        customer_family_recovery,
+        customer_family_recovery[cliente_key] > 0
+            && customer_family_recovery[segmento]
+                = "02. Retenido con contracción"
+            && customer_family_recovery[dias_2025] > 0
+            && customer_family_recovery[dias_2026] > 0
+    )
+
+RETURN
+    SUMX(
+        Evaluables,
+
+        VAR F2025 =
+            customer_family_recovery[dias_2025]
+
+        VAR F2026 =
+            customer_family_recovery[dias_2026]
+
+        VAR I2025 =
+            DIVIDE(
+                customer_family_recovery[ventas_2025],
+                F2025
+            )
+
+        RETURN
+            (F2026 - F2025) * I2025
+    )
+
+Efecto Intensidad REC =
+VAR Evaluables =
+    FILTER(
+        customer_family_recovery,
+        customer_family_recovery[cliente_key] > 0
+            && customer_family_recovery[segmento]
+                = "02. Retenido con contracción"
+            && customer_family_recovery[dias_2025] > 0
+            && customer_family_recovery[dias_2026] > 0
+    )
+
+RETURN
+    SUMX(
+        Evaluables,
+
+        VAR F2025 =
+            customer_family_recovery[dias_2025]
+
+        VAR F2026 =
+            customer_family_recovery[dias_2026]
+
+        VAR I2025 =
+            DIVIDE(
+                customer_family_recovery[ventas_2025],
+                F2025
+            )
+
+        VAR I2026 =
+            DIVIDE(
+                customer_family_recovery[ventas_2026],
+                F2026
+            )
+
+        RETURN
+            F2026 * (I2026 - I2025)
+    )
+
+Efecto NC REC =
+VAR Evaluables =
+    FILTER(
+        customer_family_recovery,
+        customer_family_recovery[cliente_key] > 0
+            && customer_family_recovery[segmento]
+                = "02. Retenido con contracción"
+            && customer_family_recovery[dias_2025] > 0
+            && customer_family_recovery[dias_2026] > 0
+    )
+
+RETURN
+    SUMX(
+        Evaluables,
+        customer_family_recovery[nc_2026]
+            - customer_family_recovery[nc_2025]
+    )
+
+Variacion Evaluable REC =
+SUMX(
+    FILTER(
+        customer_family_recovery,
+        customer_family_recovery[cliente_key] > 0
+            && customer_family_recovery[segmento]
+                = "02. Retenido con contracción"
+            && customer_family_recovery[dias_2025] > 0
+            && customer_family_recovery[dias_2026] > 0
+    ),
+    customer_family_recovery[variacion_neta]
+)
+
+Control Efectos REC =
+IF(
+    [Compradores Evaluables REC] > 0,
+    ROUND(
+        [Efecto Frecuencia REC]
+            + [Efecto Intensidad REC]
+            + [Efecto NC REC]
+            - [Variacion Evaluable REC],
+        2
+    )
+)

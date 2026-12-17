@@ -1,0 +1,19 @@
+digraph G {
+graph [bgcolor="#F6F3EE", pad="0.28", nodesep="0.32", ranksep="0.44", fontname="DejaVu Sans", dpi=150];
+node [shape=box, style="rounded,filled", color="#B4C1CE", fillcolor="white", fontcolor="#13233B", fontname="DejaVu Sans", fontsize=14, margin="0.17,0.11"];
+edge [color="#526070", penwidth=1.4, arrowsize=0.75, fontname="DejaVu Sans", fontsize=11, fontcolor="#526070"];
+rankdir=TB;
+source [label="Fuentes operacionales\nERP · maestro de clientes · maestro de productos", fillcolor="#D8B98F"];
+ing [label="Extracción y consolidación\nPython · Selenium · Pandas"];
+raw [label="RAW\nPreservación del dato original"];
+stg [label="STAGING\nNormalización y conciliación"];
+audit [label="AUDIT\nExcepciones y controles", fillcolor="#E3E9EF"];
+dw [label="Data Warehouse\nModelo dimensional", fillcolor="#002858", fontcolor="white"];
+sql [label="Análisis empresarial\nSQL · KPI · investigaciones"];
+mart [label="Data Marts\nContratos de consumo", fillcolor="#002858", fontcolor="white"];
+bi [label="Power BI Desktop\nPower Query · modelo semántico · DAX"];
+report [label="5 dashboards\nDecisiones comerciales",fillcolor="#D8B98F"];
+source -> ing -> raw -> stg -> dw -> mart -> bi -> report;
+dw -> sql -> mart; raw -> audit [style=dashed]; stg -> audit [style=dashed]; dw -> audit [style=dashed]; {rank=same; stg; audit;} {rank=same; mart; sql;}
+
+}

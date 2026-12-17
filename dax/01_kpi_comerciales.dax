@@ -1,0 +1,58 @@
+// Selección de medidas originales del modelo EVAL Analytics (VPAX de auditoría).
+// Definiciones individuales para Power BI Desktop; no es una consulta DAX ejecutable como bloque.
+// Requieren el modelo semántico privado y sus contratos de datos.
+
+Ventas Netas =
+SUM(fact_sales[ventas_netas])
+
+Ventas Antes NC =
+SUM(fact_sales[ventas_antes_nc])
+
+Notas de Credito =
+SUM(fact_sales[notas_credito])
+
+Magnitud NC =
+-[Notas de Credito]
+
+Documentos Venta =
+CALCULATE(
+    DISTINCTCOUNT(fact_sales[documento_raw_id]),
+    KEEPFILTERS(fact_sales[factor_comercial] = 1)
+)
+
+Clientes Activos =
+CALCULATE(
+    DISTINCTCOUNT(fact_sales[cliente_key]),
+    KEEPFILTERS(fact_sales[factor_comercial] = 1),
+    KEEPFILTERS(fact_sales[cliente_key] > 0)
+)
+
+Ticket Promedio =
+DIVIDE(
+    [Ventas Antes NC],
+    [Documentos Venta]
+)
+
+Ventas Comparables =
+SUM(fact_sales[ventas_comparables])
+
+Utilidad Estimada =
+SUM(fact_sales[utilidad_estimada])
+
+Margen Estimado % =
+DIVIDE(
+    [Utilidad Estimada],
+    [Ventas Comparables]
+)
+
+Cobertura Costos % =
+DIVIDE(
+    [Ventas Comparables],
+    [Ventas Antes NC]
+)
+
+Incidencia NC % =
+DIVIDE(
+    [Magnitud NC],
+    [Ventas Antes NC]
+)

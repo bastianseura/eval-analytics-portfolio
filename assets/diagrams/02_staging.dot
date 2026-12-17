@@ -1,0 +1,17 @@
+digraph G {
+graph [bgcolor="#F6F3EE", pad="0.28", nodesep="0.32", ranksep="0.44", fontname="DejaVu Sans", dpi=150];
+node [shape=box, style="rounded,filled", color="#B4C1CE", fillcolor="white", fontcolor="#13233B", fontname="DejaVu Sans", fontsize=14, margin="0.17,0.11"];
+edge [color="#526070", penwidth=1.4, arrowsize=0.75, fontname="DejaVu Sans", fontsize=11, fontcolor="#526070"];
+rankdir=TB;
+raw [label="RAW",fillcolor="#D8B98F"]; typed [label="Vistas tipadas\nFechas · importes · identificadores"];
+masters [label="Maestros normalizados\nCorrespondencias seguras"];
+headers [label="Documentos comerciales\nTipos · signos · descuentos"];
+detail [label="Detalle enriquecido"];
+recon [label="Conciliación documental\nDistribución de ajustes y residuos",fillcolor="#002858",fontcolor="white"];
+cost [label="Rentabilidad estimada\nCostos vigentes homologados"];
+assign [label="Atribución comercial\nCliente y mes"];
+audit [label="Auditoría de excepciones",fillcolor="#E3E9EF"];
+dw [label="Data Warehouse",fillcolor="#002858",fontcolor="white"];
+raw -> typed; typed -> masters; typed -> headers; masters -> detail; headers -> detail; headers -> recon; detail -> recon; recon -> cost; masters -> cost; headers -> assign; cost -> dw; assign -> dw; recon -> audit [style=dashed]; masters -> audit [style=dashed]; cost -> audit [style=dashed]; {rank=same; masters; headers;} {rank=same; cost; assign;}
+
+}

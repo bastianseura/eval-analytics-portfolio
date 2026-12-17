@@ -1,0 +1,15 @@
+digraph G {
+graph [bgcolor="#F6F3EE", pad="0.28", nodesep="0.32", ranksep="0.44", fontname="DejaVu Sans", dpi=150];
+node [shape=box, style="rounded,filled", color="#B4C1CE", fillcolor="white", fontcolor="#13233B", fontname="DejaVu Sans", fontsize=14, margin="0.17,0.11"];
+edge [color="#526070", penwidth=1.4, arrowsize=0.75, fontname="DejaVu Sans", fontsize=11, fontcolor="#526070"];
+rankdir=TB;
+base [label="Otras dimensiones\ndim_fecha\ndim_unidad_emisora\ndim_cartera_cliente"];
+cli [label="dim_cliente",fillcolor="#D8B98F"]; prod [label="dim_producto",fillcolor="#D8B98F"];
+fact [label="fact_sales\n181.374 líneas",fillcolor="#002858",fontcolor="white"];
+profiles [label="Perfiles de cliente\ncustomer_year · customer_rfm\ncustomer_retention\ncustomer_family_recovery\ncustomer_family_inactive"];
+products [label="product_year\nProducto y año"];
+{rank=same;cli;base;prod;} {rank=same;profiles;fact;products;}
+base -> fact [label="3 relaciones"]; cli -> fact; prod -> fact; cli -> profiles [label="5 relaciones"]; prod -> products;
+aux [label="Sin relaciones físicas\nmedidas y 5 tablas auxiliares",fillcolor="#E3E9EF"];
+fact -> aux [style=invis];
+}

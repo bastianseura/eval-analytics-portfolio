@@ -1,0 +1,251 @@
+// Selección de medidas originales del modelo EVAL Analytics (VPAX de auditoría).
+// Definiciones individuales para Power BI Desktop; no es una consulta DAX ejecutable como bloque.
+// Requieren el modelo semántico privado y sus contratos de datos.
+
+Fecha Inicio Datos =
+DATE(2025, 1, 1)
+
+Fecha Corte Datos =
+DATE(2026, 11, 30)
+
+Fecha Fin Periodo =
+VAR Inicio = [Fecha Inicio Datos]
+VAR Corte = [Fecha Corte Datos]
+
+RETURN
+    CALCULATE(
+        MAX(dim_fecha[fecha]),
+        KEEPFILTERS(dim_fecha[fecha] >= Inicio),
+        KEEPFILTERS(dim_fecha[fecha] <= Corte)
+    )
+
+Ventas Periodo =
+VAR Inicio = [Fecha Inicio Datos]
+VAR Corte = [Fecha Corte Datos]
+
+RETURN
+    CALCULATE(
+        [Ventas Netas],
+        KEEPFILTERS(dim_fecha[fecha] >= Inicio),
+        KEEPFILTERS(dim_fecha[fecha] <= Corte)
+    )
+
+Ventas AA =
+VAR Inicio = [Fecha Inicio Datos]
+VAR Corte = [Fecha Corte Datos]
+
+VAR FechasActuales =
+    FILTER(
+        VALUES(dim_fecha[fecha]),
+        dim_fecha[fecha] >= Inicio
+            && dim_fecha[fecha] <= Corte
+    )
+
+VAR FechasAA =
+    SELECTCOLUMNS(
+        FechasActuales,
+        "@FechaAA",
+        EDATE(dim_fecha[fecha], -12)
+    )
+
+VAR FechasSinCobertura =
+    COUNTROWS(
+        FILTER(
+            FechasAA,
+            [@FechaAA] < Inicio
+                || [@FechaAA] > Corte
+        )
+    )
+
+RETURN
+    IF(
+        COUNTROWS(FechasActuales) > 0
+            && COALESCE(FechasSinCobertura, 0) = 0,
+
+        CALCULATE(
+            [Ventas Netas],
+            REMOVEFILTERS(dim_fecha),
+            TREATAS(
+                FechasAA,
+                dim_fecha[fecha]
+            )
+        )
+    )
+
+Variacion YoY =
+VAR Actual = [Ventas Periodo]
+VAR Anterior = [Ventas AA]
+
+RETURN
+    IF(
+        NOT ISBLANK(Actual)
+            && NOT ISBLANK(Anterior),
+
+        Actual - Anterior
+    )
+
+Crecimiento YoY % =
+VAR Anterior = [Ventas AA]
+
+RETURN
+    IF(
+        Anterior > 0,
+        DIVIDE(
+            [Variacion YoY],
+            Anterior
+        )
+    )
+
+Ventas YTD =
+VAR Fin = [Fecha Fin Periodo]
+VAR InicioDatos = [Fecha Inicio Datos]
+
+RETURN
+    IF(
+        HASONEVALUE(dim_fecha[anio])
+            && NOT ISBLANK(Fin),
+
+        VAR InicioAnio =
+            DATE(YEAR(Fin), 1, 1)
+
+        RETURN
+            IF(
+                InicioAnio >= InicioDatos,
+
+                CALCULATE(
+                    [Ventas Netas],
+                    FILTER(
+                        ALL(dim_fecha),
+                        dim_fecha[fecha] >= InicioAnio
+                            && dim_fecha[fecha] <= Fin
+                    )
+                )
+            )
+    )
+
+Ventas YTD AA =
+VAR Fin = [Fecha Fin Periodo]
+VAR InicioDatos = [Fecha Inicio Datos]
+
+RETURN
+    IF(
+        HASONEVALUE(dim_fecha[anio])
+            && NOT ISBLANK(Fin),
+
+        VAR InicioAnterior =
+            DATE(YEAR(Fin) - 1, 1, 1)
+
+        VAR FinAnterior =
+            EDATE(Fin, -12)
+
+        RETURN
+            IF(
+                InicioAnterior >= InicioDatos,
+
+                CALCULATE(
+                    [Ventas Netas],
+                    FILTER(
+                        ALL(dim_fecha),
+                        dim_fecha[fecha] >= InicioAnterior
+                            && dim_fecha[fecha] <= FinAnterior
+                    )
+                )
+            )
+    )
+
+Brecha YTD =
+VAR Fin = [Fecha Fin Periodo]
+VAR InicioDatos = [Fecha Inicio Datos]
+
+VAR InicioAnterior =
+    IF(
+        NOT ISBLANK(Fin),
+        DATE(YEAR(Fin) - 1, 1, 1)
+    )
+
+VAR PeriodoComparable =
+    HASONEVALUE(dim_fecha[anio])
+        && NOT ISBLANK(Fin)
+        && InicioAnterior >= InicioDatos
+
+VAR Actual = [Ventas YTD]
+VAR Anterior = [Ventas YTD AA]
+
+RETURN
+    IF(
+        PeriodoComparable
+            && NOT(
+                ISBLANK(Actual)
+                    && ISBLANK(Anterior)
+            ),
+        COALESCE(Actual, 0)
+            - COALESCE(Anterior, 0)
+    )
+
+Ventas TTM =
+VAR FechaVisible = [Fecha Fin Periodo]
+VAR InicioDatos = [Fecha Inicio Datos]
+
+RETURN
+    IF(
+        NOT ISBLANK(FechaVisible),
+
+        VAR Fin =
+            IF(
+                FechaVisible = EOMONTH(FechaVisible, 0),
+                FechaVisible,
+                EOMONTH(FechaVisible, -1)
+            )
+
+        VAR Inicio =
+            EOMONTH(Fin, -12) + 1
+
+        RETURN
+            IF(
+                Inicio >= InicioDatos,
+
+                CALCULATE(
+                    [Ventas Netas],
+                    FILTER(
+                        ALL(dim_fecha),
+                        dim_fecha[fecha] >= Inicio
+                            && dim_fecha[fecha] <= Fin
+                    )
+                )
+            )
+    )
+
+Ventas Media Movil 3M =
+VAR FechaVisible = [Fecha Fin Periodo]
+VAR InicioDatos = [Fecha Inicio Datos]
+
+RETURN
+    IF(
+        NOT ISBLANK(FechaVisible),
+
+        VAR Fin =
+            IF(
+                FechaVisible = EOMONTH(FechaVisible, 0),
+                FechaVisible,
+                EOMONTH(FechaVisible, -1)
+            )
+
+        VAR Inicio =
+            EOMONTH(Fin, -3) + 1
+
+        VAR VentasVentana =
+            CALCULATE(
+                [Ventas Netas],
+                FILTER(
+                    ALL(dim_fecha),
+                    dim_fecha[fecha] >= Inicio
+                        && dim_fecha[fecha] <= Fin
+                )
+            )
+
+        RETURN
+            IF(
+                Inicio >= InicioDatos,
+                DIVIDE(VentasVentana, 3)
+            )
+    )
